@@ -4,14 +4,21 @@
 # This source code is licensed under the BSD-style license found in the
 # LICENSE file in the root directory of this source tree.
 
+import os
+
 from torchtitan.components.loss import build_cross_entropy_loss
 from torchtitan.components.lr_scheduler import build_lr_schedulers
 from torchtitan.components.optimizer import build_optimizers
 from torchtitan.components.tokenizer import build_hf_tokenizer
 from torchtitan.components.validate import build_validator
-from torchtitan.distributed.pipeline_parallel import pipeline_llm
 from torchtitan.hf_datasets.text_datasets import build_text_dataloader
 from torchtitan.protocols.train_spec import TrainSpec
+
+# Avoid importing pipeline parallelism (and its optional deps) in lightweight CPU setups.
+if os.environ.get("TORCHTITAN_DISABLE_PIPELINE_IMPORT") == "1":
+    pipeline_llm = None
+else:
+    from torchtitan.distributed.pipeline_parallel import pipeline_llm
 
 from .infra.parallelize import parallelize_llama
 from .model.args import TransformerModelArgs
